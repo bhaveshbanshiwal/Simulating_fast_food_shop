@@ -1,0 +1,68 @@
+import sqlite3
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from datetime import datetime, timedelta
+
+class Node:
+    def __init__(self, key, val):
+        self.key = key
+        self.val = val
+        self.left = None
+        self.right = None
+        self.height = 1
+
+class AVLTree:
+    def insert(self, root, key, val):
+        if not root:
+            return Node(key, val)
+        elif key < root.key:
+            root.left = self.insert(root.left, key, val)
+        else:
+            root.right = self.insert(root.right, key, val)
+        root.height = 1 + max(self.get_h(root.left), self.get_h(root.right))
+        b = self.get_b(root)
+        if b > 1 and key < root.left.key:
+            return self.r_rotate(root)
+        if b < -1 and key > root.right.key:
+            return self.l_rotate(root)
+        if b > 1 and key > root.left.key:
+            root.left = self.l_rotate(root.left)
+            return self.r_rotate(root)
+        if b < -1 and key < root.right.key:
+            root.right = self.r_rotate(root.right)
+            return self.l_rotate(root)
+        return root
+    def l_rotate(self, z):
+        y = z.right
+        T2 = y.left
+        y.left = z
+        z.right = T2
+        z.height = 1 + max(self.get_h(z.left), self.get_h(z.right))
+        y.height = 1 + max(self.get_h(y.left), self.get_h(y.right))
+        return y
+    def r_rotate(self, z):
+        y = z.left
+        T3 = y.right
+        y.right = z
+        z.left = T3
+        z.height = 1 + max(self.get_h(z.left), self.get_h(z.right))
+        y.height = 1 + max(self.get_h(y.left), self.get_h(y.right))
+        return y
+    def get_h(self, root):
+        if not root: return 0
+        return root.height
+    def get_b(self, root):
+        if not root: return 0
+        return self.get_h(root.left) - self.get_h(root.right)
+
+class PriorityQueue:
+    def __init__(self):
+        self.q = []
+    def push(self, item, priority):
+        self.q.append((priority, item))
+        self.q.sort(key=lambda x: x[0])
+    def pop(self):
+        return self.q.pop(0)[1]
+    def is_empty(self):
+        return len(self.q) == 0
