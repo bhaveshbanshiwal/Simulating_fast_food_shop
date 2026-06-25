@@ -66,3 +66,20 @@ class PriorityQueue:
         return self.q.pop(0)[1]
     def is_empty(self):
         return len(self.q) == 0
+
+categories = ['Burger', 'Beverage', 'Sides', 'Dessert']
+menu = {
+    'Cheeseburger': {'price': 5.99, 'category': 'Burger'},
+    'Double Burger': {'price': 7.99, 'category': 'Burger'},
+    'Vegan Burger': {'price': 8.99, 'category': 'Burger'},
+    'Coke': {'price': 1.99, 'category': 'Beverage'},
+    'Sprite': {'price': 1.99, 'category': 'Beverage'},
+    'Fries': {'price': 2.99, 'category': 'Sides'},
+    'Onion Rings': {'price': 3.49, 'category': 'Sides'},
+    'Ice Cream': {'price': 2.49, 'category': 'Dessert'},
+    'Milkshake': {'price': 4.99, 'category': 'Dessert'}
+}
+staff = ['Alice', 'Bob', 'Charlie', 'Dave']
+
+np.random.seed(101)
+num_orders = 50000
