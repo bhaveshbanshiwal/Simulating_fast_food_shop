@@ -118,3 +118,8 @@ for i in range(num_orders):
         'wait_time': pq.pop(),
         'rating': np.random.choice([1, 2, 3, 4, 5], p=[0.05, 0.05, 0.1, 0.3, 0.5])
     })
+
+df = pd.DataFrame(orders)
+
+conn = sqlite3.connect('fastfood_advanced.db')
+df.to_sql('orders_data', conn, if_exists='replace', index=False)
