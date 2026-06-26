@@ -83,3 +83,38 @@ staff = ['Alice', 'Bob', 'Charlie', 'Dave']
 
 np.random.seed(101)
 num_orders = 50000
+
+start_date = datetime(2026, 6, 25, 8, 0, 0)
+orders = []
+pq = PriorityQueue()
+tree = AVLTree()
+root = None
+
+current_time = start_date
+menu_keys = list(menu.keys())
+
+for i in range(num_orders):
+    wait = int(np.random.gamma(shape=2.0, scale=3.0))
+    wait = max(1, wait)
+    pq.push(i, wait)
+
+for i in range(num_orders):
+    item_name = np.random.choice(menu_keys, p=[0.2, 0.1, 0.1, 0.15, 0.1, 0.15, 0.05, 0.05, 0.1])
+    qty = np.random.randint(1, 4)
+    staff_name = np.random.choice(staff)
+    
+    current_time += timedelta(minutes=np.random.randint(1, 5))
+    root = tree.insert(root, i, menu[item_name]['price'])
+    
+    orders.append({
+        'order_id': i,
+        'timestamp': current_time,
+        'item': item_name,
+        'category': menu[item_name]['category'],
+        'price': menu[item_name]['price'],
+        'quantity': qty,
+        'total_amt': menu[item_name]['price'] * qty,
+        'staff': staff_name,
+        'wait_time': pq.pop(),
+        'rating': np.random.choice([1, 2, 3, 4, 5], p=[0.05, 0.05, 0.1, 0.3, 0.5])
+    })
