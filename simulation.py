@@ -123,3 +123,16 @@ df = pd.DataFrame(orders)
 
 conn = sqlite3.connect('fastfood_advanced.db')
 df.to_sql('orders_data', conn, if_exists='replace', index=False)
+
+query = """
+SELECT 
+    item, 
+    SUM(total_amt) as revenue, 
+    AVG(wait_time) as avg_wait, 
+    AVG(rating) as avg_rating,
+    COUNT(*) as sales_count
+FROM orders_data 
+GROUP BY item
+ORDER BY revenue DESC
+"""
+df_analysis = pd.read_sql(query, conn)
