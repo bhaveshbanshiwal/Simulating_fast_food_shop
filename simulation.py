@@ -136,3 +136,20 @@ GROUP BY item
 ORDER BY revenue DESC
 """
 df_analysis = pd.read_sql(query, conn)
+
+plt.figure(figsize=(10,6))
+plt.bar(df_analysis['item'], df_analysis['revenue'], color='skyblue')
+plt.xlabel('Item')
+plt.ylabel('Total Revenue ($)')
+plt.title('Revenue by Item')
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig('revenue_plot.png')
+
+plt.figure(figsize=(10,6))
+plt.scatter(df_analysis['avg_wait'], df_analysis['avg_rating'], color='red')
+plt.xlabel('Average Wait Time (mins)')
+plt.ylabel('Average Rating')
+plt.title('Wait Time vs Rating')
+plt.tight_layout()
+plt.savefig('wait_vs_rating.png')
