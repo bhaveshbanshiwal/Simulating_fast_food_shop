@@ -1,3 +1,4 @@
+import heapq
 import sqlite3
 import pandas as pd
 import numpy as np
@@ -60,10 +61,9 @@ class PriorityQueue:
     def __init__(self):
         self.q = []
     def push(self, item, priority):
-        self.q.append((priority, item))
-        self.q.sort(key=lambda x: x[0])
+        heapq.heappush(self.q, (priority, item))
     def pop(self):
-        return self.q.pop(0)[1]
+        return heapq.heappop(self.q)[1]
     def is_empty(self):
         return len(self.q) == 0
 
@@ -93,10 +93,8 @@ root = None
 current_time = start_date
 menu_keys = list(menu.keys())
 
-for i in range(num_orders):
-    wait = int(np.random.gamma(shape=2.0, scale=3.0))
-    wait = max(1, wait)
-    pq.push(i, wait)
+base_prep = {'Beverage': 1.5, 'Dessert': 2.5, 'Sides': 3.5, 'Burger': 5.0}
+staff_speed = {'Alice': 0.9, 'Bob': 1.0, 'Charlie': 1.05, 'Dave': 1.15}
 
 for i in range(num_orders):
     item_name = np.random.choice(menu_keys, p=[0.2, 0.1, 0.1, 0.15, 0.1, 0.15, 0.05, 0.05, 0.1])
@@ -105,17 +103,23 @@ for i in range(num_orders):
     
     current_time += timedelta(minutes=np.random.randint(1, 5))
     root = tree.insert(root, i, menu[item_name]['price'])
+
+    cat = menu[item_name]['category']
+    peak_boost = 3.5 if current_time.hour in (12, 13, 19, 20, 21) else 0.0
+    load_mean = base_prep[cat] + 0.85 * qty + peak_boost
+    wait_val = max(1, int(round(load_mean * staff_speed[staff_name] + np.random.gamma(shape=2.0, scale=1.2))))
+    pq.push(i, wait_val)
     
     orders.append({
         'order_id': i,
         'timestamp': current_time,
         'item': item_name,
-        'category': menu[item_name]['category'],
+        'category': cat,
         'price': menu[item_name]['price'],
         'quantity': qty,
         'total_amt': menu[item_name]['price'] * qty,
         'staff': staff_name,
-        'wait_time': pq.pop(),
+        'wait_time': wait_val,
         'rating': np.random.choice([1, 2, 3, 4, 5], p=[0.05, 0.05, 0.1, 0.3, 0.5])
     })
 
@@ -136,6 +140,7 @@ GROUP BY item
 ORDER BY revenue DESC
 """
 df_analysis = pd.read_sql(query, conn)
+conn.close()
 
 plt.figure(figsize=(10,6))
 plt.bar(df_analysis['item'], df_analysis['revenue'], color='skyblue')
@@ -145,6 +150,7 @@ plt.title('Revenue by Item')
 plt.xticks(rotation=45)
 plt.tight_layout()
 plt.savefig('revenue_plot.png')
+plt.close()
 
 plt.figure(figsize=(10,6))
 plt.scatter(df_analysis['avg_wait'], df_analysis['avg_rating'], color='red')
@@ -153,3 +159,4 @@ plt.ylabel('Average Rating')
 plt.title('Wait Time vs Rating')
 plt.tight_layout()
 plt.savefig('wait_vs_rating.png')
+plt.close()
